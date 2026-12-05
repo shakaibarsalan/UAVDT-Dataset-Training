@@ -56,11 +56,22 @@ From the visualisation cells, average detections per image on small random sampl
 
 ![Ground truth (left) vs predictions (right) on four test frames](docs/images/gt-vs-prediction.jpg)
 
-**How to read these numbers.** They show the detector working, but they don't measure accuracy. The notebook counts detections and doesn't compute mAP, precision or recall yet. The test split also labels many vehicles with a generic `vehicle` class the model never trained on, and some test frames carry only one box (see above), so raw counts can't be scored against ground truth. Next steps:
+**How to read these numbers.** They come from the notebook, which counts detections. The scored results are just below.
 
-1. Map `vehicle` onto the training classes, or train on all four.
-2. Add COCO-style mAP@[.5:.95] with `torchmetrics` or `pycocotools`.
-3. Train longer on more than 4% of the training frames, with flips and scale jitter.
+### Accuracy on held-out videos (December 2026)
+
+`train.py` re-ran the model and scored it with COCO mAP. Six of the 30 training videos were held out whole (1,000 frames sampled across them), so no frame from a scoring video was seen in training. Both runs used a Kaggle Tesla T4, seed 0, at commit `d28f7fe`. Every number, epoch by epoch, is in [`results/2026-12-06-kaggle-t4/`](results/2026-12-06-kaggle-t4/).
+
+| Run | Training | mAP@[.5:.95] | mAP@.5 | mAP@.75 | Car AP | Bus AP | Truck AP |
+|---|---|---|---|---|---|---|---|
+| A: notebook settings | 1,000 frames, 2 epochs | 0.205 | 0.376 | 0.197 | 0.316 | 0.199 | 0.100 |
+| **B: longer, with flips** | 4,000 frames, 6 epochs, random horizontal flips | **0.277** | **0.444** | **0.305** | **0.351** | **0.324** | **0.157** |
+
+- Run B lifts mAP@[.5:.95] from 0.205 to 0.277, and bus AP from 0.199 to 0.324.
+- Training loss in run B went from 0.5416 after epoch 1 to 0.2607 after epoch 6, at about 25 minutes an epoch. Run A took about 6 minutes an epoch.
+- **Official test split, class-agnostic** (any predicted vehicle box can match any labelled vehicle, because that split uses a generic `vehicle` class): mAP@.5 0.343 for run A and 0.336 for run B, mAP@[.5:.95] 0.182 and 0.190, on 1,000 test frames.
+
+Next: train on more of the 24,143 frames and add scale jitter for the smallest vehicles.
 
 ## Run it
 
