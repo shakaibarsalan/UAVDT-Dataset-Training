@@ -86,9 +86,27 @@ Settings you'll want to change:
 
 `main()` writes the final weights to `/kaggle/working/faster_rcnn_final.pth` and a checkpoint every 5 epochs. Change the path when running outside Kaggle. `load_trained_model()` and `predict_single_image()` reload the weights for inference on new frames.
 
+### Training script with mAP
+
+The notebook is the original run and stays as it was. `train.py` runs the same model on a small package (`uavdt_det/`) and scores it with COCO mAP:
+
+```bash
+pip install -r requirements.txt
+python train.py --root /path/to/uavdt-dataset                               # the notebook's settings
+python train.py --root /path/to/uavdt-dataset --train-images 4000 --epochs 6 --hflip
+```
+
+- **Held out by video.** UAVDT frames come from videos, and neighbouring frames are nearly the same picture. `train.py` holds out whole training sequences (20% by default) and scores bus, car and truck AP on them.
+- **Test split, class-agnostic.** The test split labels many vehicles with a generic `vehicle` class, so there any predicted vehicle box can match any labelled vehicle box.
+- **Images go in as [0, 1] tensors.** torchvision's Faster R-CNN normalises with ImageNet mean and std itself; the notebook normalised a second time.
+- **Empty frames get empty targets** instead of a dummy background box.
+- **Frames are sampled across every sequence**, so one long video can't fill the training set.
+
+`--hflip` adds random horizontal flips. Tests run on every push (`pytest -q`).
+
 ## Tech stack
 
-Python 3.11 · PyTorch · torchvision (Faster R-CNN ResNet-50 FPN) · NumPy · Pillow · Matplotlib · tqdm · Kaggle (Tesla T4)
+Python 3.11 · PyTorch · torchvision (Faster R-CNN ResNet-50 FPN) · torchmetrics (COCO mAP) · NumPy · Pillow · Matplotlib · tqdm · Kaggle (Tesla T4) · pytest · GitHub Actions
 
 ## License
 
