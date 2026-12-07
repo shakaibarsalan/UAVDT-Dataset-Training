@@ -125,4 +125,4 @@ The code is under the [MIT License](LICENSE). The UAVDT dataset and its images b
 
 ## Author
 
-**Muhammad Shakaib Arsalan**: [shakaib.tech](https://shakaib.tech) · [LinkedIn](https://www.linkedin.com/in/shakaib-arsalan)
+**Muhammad Shakaib Arsalan**: [shakaib.dev](https://shakaib.dev) · [LinkedIn](https://www.linkedin.com/in/shakaib-arsalan)
